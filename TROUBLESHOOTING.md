@@ -61,7 +61,7 @@ curl http://localhost:3003
 **解决**：
 ```bash
 # 确保在项目根目录
-cd /path/to/EasyDS
+cd /path/to/EasyEdu
 
 # 安装依赖
 pip install -r requirements.txt

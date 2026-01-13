@@ -14,7 +14,7 @@ def main():
     
     # 方法2：从文件加载已构建好的索引（推荐，更快）
     try:
-        system = KnowledgeIndexSystem.load_indices('/root/autodl-tmp/EasyDS/data/ds_data/ds_indices.pkl')
+        system = KnowledgeIndexSystem.load_indices('/root/autodl-tmp/EasyEdu/data/ds_data/ds_indices.pkl')
         print("成功从文件加载索引")
     except FileNotFoundError:
         print("未找到索引文件，正在重新构建...")

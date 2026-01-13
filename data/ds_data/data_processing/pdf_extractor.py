@@ -124,8 +124,8 @@ class PDFExtractor:
 
 if __name__ == "__main__":
     # 使用示例
-    pdf_path = "/root/autodl-tmp/EasyDS/data/DS2026.pdf"  # 替换为实际的PDF文件路径
-    output_dir = "/root/autodl-tmp/EasyDS/data/DS2026_extracted"  # 替换为实际的输出目录
+    pdf_path = "/root/autodl-tmp/EasyEdu/data/DS2026.pdf"  # 替换为实际的PDF文件路径
+    output_dir = "/root/autodl-tmp/EasyEdu/data/DS2026_extracted"  # 替换为实际的输出目录
     is_scanned = True  # 如果是扫描版PDF，设置为True
     lang = 'ch'  # 设置OCR语言，支持：ch(中文)、en(英文)等
     

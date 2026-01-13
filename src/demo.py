@@ -5,7 +5,7 @@ import asyncio
 from typing import Dict, List
 import json
 
-sys.path.append("/root/autodl-tmp/EasyDS")
+sys.path.append("/root/autodl-tmp/EasyEdu")
 from src.knowledge_qa_system import KnowledgeQASystem
 
 async def display_chapters(qa_system: KnowledgeQASystem):

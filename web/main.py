@@ -7,7 +7,7 @@ from web.api.endpoints import (
     tags, videos, flashcards, questions_extended
 )
 
-app = FastAPI(title="EasyDS API", description="高中教学智能系统API", version="2.0.0")
+app = FastAPI(title="EasyEdu API", description="高中教学智能系统API", version="2.0.0")
 
 # 配置静态文件
 app.mount("/static", StaticFiles(directory="web/static"), name="static")

@@ -1,4 +1,4 @@
-# EasyDS/scripts/rlhf/utils.py
+# EasyEdu/scripts/rlhf/utils.py
 import gc
 import torch
 # import GPUtil

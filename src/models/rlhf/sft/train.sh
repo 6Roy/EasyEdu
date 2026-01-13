@@ -21,13 +21,13 @@ MODEL_PATH="/root/autodl-fs/modelscope/glm_4_9b_chat"
 
 # DeepSpeed 训练启动命令
 accelerate launch \
-    --config_file /root/autodl-tmp/EasyDS/scripts/rlhf/default_config.yaml \
+    --config_file /root/autodl-tmp/EasyEdu/scripts/rlhf/default_config.yaml \
     train.py \
     --do_train \
     --do_eval \
     --bf16 \
-    --train_file /root/autodl-tmp/EasyDS/data/rlhf_data/sft/train.jsonl \
-    --validation_file /root/autodl-tmp/EasyDS/data/rlhf_data/sft/val.jsonl \
+    --train_file /root/autodl-tmp/EasyEdu/data/rlhf_data/sft/train.jsonl \
+    --validation_file /root/autodl-tmp/EasyEdu/data/rlhf_data/sft/val.jsonl \
     --prompt_column input \
     --response_column output \
     --max_source_length 200 \

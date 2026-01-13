@@ -1,7 +1,7 @@
 #!/bin/bash
 
 echo "=== 启动服务器 ==="
-# cd autodl-tmp/EasyDS
+# cd autodl-tmp/EasyEdu
 
 echo ""
 echo "=========================================="

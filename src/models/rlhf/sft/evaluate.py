@@ -1,4 +1,4 @@
-# EasyDS/scripts/rlhf/evaluate.py
+# EasyEdu/scripts/rlhf/evaluate.py
 import json
 import torch
 import argparse

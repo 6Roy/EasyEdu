@@ -1,4 +1,4 @@
-# EasyDS/scripts/rlhf/arguments.py
+# EasyEdu/scripts/rlhf/arguments.py
 from dataclasses import dataclass, field
 from typing import Optional
 

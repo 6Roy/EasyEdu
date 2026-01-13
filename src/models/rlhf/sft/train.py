@@ -1,4 +1,4 @@
-# EasyDS/scripts/rlhf/train.py
+# EasyEdu/scripts/rlhf/train.py
 import os
 import torch
 from transformers import (

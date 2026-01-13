@@ -1,10 +1,10 @@
 import sys
-sys.path.append('/root/autodl-tmp/EasyDS')
+sys.path.append('/root/autodl-tmp/EasyEdu')
 from src.agents.workflow import create_workflow
 from data.ds_data.data_processing.index_builder import KnowledgeIndexSystem
 import asyncio
 
-system = KnowledgeIndexSystem.load_indices('/root/autodl-tmp/EasyDS/data/ds_data/ds_indices.pkl')
+system = KnowledgeIndexSystem.load_indices('/root/autodl-tmp/EasyEdu/data/ds_data/ds_indices.pkl')
 
 graph = create_workflow()
 

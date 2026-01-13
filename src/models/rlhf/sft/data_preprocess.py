@@ -1,4 +1,4 @@
-# EasyDS/scripts/rlhf/data_preprocess.py
+# EasyEdu/scripts/rlhf/data_preprocess.py
 import json
 from typing import List, Dict, Any
 import torch

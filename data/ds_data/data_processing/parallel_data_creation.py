@@ -11,11 +11,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # 读取系统提示
-with open("/root/autodl-tmp/EasyDS/src/agents/prompts/knowledge_point_summry_promot.txt", "r", encoding="utf-8") as f:
+with open("/root/autodl-tmp/EasyEdu/src/agents/prompts/knowledge_point_summry_promot.txt", "r", encoding="utf-8") as f:
     system_prompt = f.read()
 
 # 读取知识点数据
-with open("/root/autodl-tmp/EasyDS/data/ds_data/knowledgepoints/all_knowledgepoints.json", "r", encoding="utf-8") as f:
+with open("/root/autodl-tmp/EasyEdu/data/ds_data/knowledgepoints/all_knowledgepoints.json", "r", encoding="utf-8") as f:
     all_knowledgepoints = json.load(f)
 
 # 创建处理批次 - 分批处理可以降低内存压力
@@ -68,7 +68,7 @@ for batch_idx, batch_range in enumerate(batches):
                 all_knowledgepoints[idx] = result
     
     # 每批次结束后保存结果
-    with open("/root/autodl-tmp/EasyDS/data/ds_data/knowledgepoints/all_knowledgepoints.json", "w", encoding="utf-8") as f:
+    with open("/root/autodl-tmp/EasyEdu/data/ds_data/knowledgepoints/all_knowledgepoints.json", "w", encoding="utf-8") as f:
         json.dump(all_knowledgepoints, f, ensure_ascii=False, indent=4)
     print(f"完成并保存了第 {batch_idx+1} 批，已处理 {min((batch_idx+1)*batch_size, total_items)} 条数据")
     

@@ -120,7 +120,7 @@ def process_questions_and_answers(question_files, answer_files):
 question_files = []
 answer_files = []
 
-file = "/root/autodl-tmp/EasyDS/data/DS2026_extracted/text"
+file = "/root/autodl-tmp/EasyEdu/data/DS2026_extracted/text"
 id = "q0210"
 for i in range(25,26):
     question_files.append(os.path.join(file,f"page_{i}.txt"))
@@ -156,10 +156,10 @@ for q in results:
 }
     questions.append(question)
 
-with open("/root/autodl-tmp/EasyDS/data/ds_data/questions/chapter_2.json","r",encoding="utf-8") as f:
+with open("/root/autodl-tmp/EasyEdu/data/ds_data/questions/chapter_2.json","r",encoding="utf-8") as f:
     data = json.load(f)
 
 data += questions
 
-with open("/root/autodl-tmp/EasyDS/data/ds_data/questions/chapter_2.json","w",encoding="utf-8") as f:
+with open("/root/autodl-tmp/EasyEdu/data/ds_data/questions/chapter_2.json","w",encoding="utf-8") as f:
     json.dump(data,f,ensure_ascii=False,indent=4)

@@ -18,7 +18,7 @@
 首次使用时，需要构建索引。可以通过以下命令运行：
 
 ```bash
-cd autodl-tmp/EasyDS/data/ds_data/data_processing
+cd autodl-tmp/EasyEdu/data/ds_data/data_processing
 python index_builder.py
 ```
 
