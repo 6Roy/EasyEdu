@@ -1,4 +1,5 @@
 from src.knowledge_qa_system import KnowledgeQASystem
+from typing import Optional
 import logging
 
 # 配置日志
@@ -10,13 +11,18 @@ class QAService:
     def __init__(self):
         """初始化服务"""
         self.qa_system = KnowledgeQASystem(
+            use_high_school_data=True,  # 使用高中教学系统数据
             router_model_type="tongyi",
             teacher_model_type="tongyi",
             student_model_type="tongyi")
     
-    def get_chapters(self):
+    def get_chapters(self, subject: Optional[str] = None):
         """获取所有章节"""
-        return self.qa_system.get_chapters()
+        return self.qa_system.get_chapters(subject=subject)
+    
+    def get_qa_system(self):
+        """获取QA系统实例（用于直接访问）"""
+        return self.qa_system
     
     def get_questions_by_chapter(self, chapter_id):
         """获取章节下的问题列表"""

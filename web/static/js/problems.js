@@ -1,9 +1,12 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // 存储章节数据
+    // 存储数据
     let chapters = [];
     let currentChapter = null;
+    let currentSubject = '';
+    let subjects = [];
     
     // 获取DOM元素
+    const subjectSelect = document.getElementById('subject-select');
     const chapterList = document.getElementById('chapter-list');
     const questionList = document.getElementById('question-list');
     const currentChapterTitle = document.getElementById('current-chapter-title');
@@ -19,6 +22,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
     async function init() {
         try {
+            // 加载科目列表
+            await loadSubjects();
             // 加载章节数据
             await loadChapters();
         } catch (error) {
@@ -27,10 +32,46 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
+    // 加载科目列表
+    async function loadSubjects() {
+        try {
+            const response = await fetch('/api/subjects');
+            if (!response.ok) {
+                throw new Error('获取科目数据失败');
+            }
+            
+            const data = await response.json();
+            subjects = data.subjects || [];
+            
+            // 填充科目选择器
+            subjects.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject.id;
+                option.textContent = subject.name;
+                subjectSelect.appendChild(option);
+            });
+            
+            // 监听科目变化
+            subjectSelect.addEventListener('change', (e) => {
+                currentSubject = e.target.value;
+                loadChapters();
+            });
+        } catch (error) {
+            console.error('加载科目失败:', error);
+        }
+    }
+    
     // 加载章节列表
     async function loadChapters() {
         try {
-            const response = await fetch('/api/chapters');
+            chapterList.innerHTML = '<li class="empty-tip">加载中...</li>';
+            
+            let url = '/api/chapters';
+            if (currentSubject) {
+                url += `?subject=${currentSubject}`;
+            }
+            
+            const response = await fetch(url);
             if (!response.ok) {
                 throw new Error('获取章节数据失败');
             }

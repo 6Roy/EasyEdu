@@ -7,17 +7,20 @@ from typing import Dict, List, Optional, Any, Tuple
 from langchain_core.messages import HumanMessage
 
 from data.ds_data.data_processing.index_builder import KnowledgeIndexSystem
+from data.high_school_data_loader import HighSchoolDataLoader
 from src.agents.workflow import create_workflow
 
 # 获取项目根目录
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DS_INDICES_PATH = os.path.join(ROOT_DIR, "data", "ds_data", "ds_indices.pkl")
+HS_INDICES_PATH = os.path.join(ROOT_DIR, "data", "hs_indices.pkl")
 
 class KnowledgeQASystem:
     """知识问答系统，整合知识点索引和智能体问答功能"""
     
     def __init__(self, 
                  indices_path: str = DS_INDICES_PATH,
+                 use_high_school_data: bool = True,
                  router_model_type: str = "deepseek",
                  teacher_model_type: str = "deepseek",
                  student_model_type: str = "deepseek"):
@@ -25,10 +28,34 @@ class KnowledgeQASystem:
         初始化知识问答系统
         
         Args:
-            indices_path: 索引文件路径
+            indices_path: 索引文件路径（用于旧数据结构）
+            use_high_school_data: 是否使用高中教学系统数据
+            router_model_type: 路由模型类型
+            teacher_model_type: 教师模型类型
+            student_model_type: 学生模型类型
         """
-        # 加载知识点索引系统
-        self.index_system = KnowledgeIndexSystem.load_indices(indices_path)
+        self.use_high_school_data = use_high_school_data
+        
+        # 加载数据系统
+        if use_high_school_data:
+            # 尝试加载高中数据
+            if os.path.exists(HS_INDICES_PATH):
+                try:
+                    self.index_system = HighSchoolDataLoader.load_indices(HS_INDICES_PATH)
+                    print("✅ 已加载高中教学系统数据")
+                except Exception as e:
+                    print(f"⚠️  加载高中数据失败: {e}，尝试重新加载...")
+                    self.index_system = HighSchoolDataLoader()
+                    self.index_system.load_all_subjects()
+                    self.index_system.save_indices(HS_INDICES_PATH)
+            else:
+                # 首次运行，加载并保存
+                self.index_system = HighSchoolDataLoader()
+                self.index_system.load_all_subjects()
+                self.index_system.save_indices(HS_INDICES_PATH)
+        else:
+            # 使用原有数据结构
+            self.index_system = KnowledgeIndexSystem.load_indices(indices_path)
         
         # 创建智能体工作流
         self.workflow = create_workflow(router_model_type, teacher_model_type, student_model_type)
@@ -36,18 +63,26 @@ class KnowledgeQASystem:
         self.sessions = {}
         
         
-    def get_chapters(self) -> List[Dict]:
+    def get_chapters(self, subject: Optional[str] = None) -> List[Dict]:
         """
         获取所有章节
+        
+        Args:
+            subject: 科目筛选（可选）
         
         Returns:
             章节信息列表
         """
-
-        chapters = self.index_system.get_chapter_list()
+        if self.use_high_school_data and hasattr(self.index_system, 'get_chapters_by_subject'):
+            if subject:
+                chapters = self.index_system.get_chapters_by_subject(subject)
+            else:
+                chapters = self.index_system.get_all_chapters()
+        else:
+            chapters = self.index_system.get_chapter_list()
         
         # 按章节ID排序
-        chapters.sort(key=lambda x: x["id"])
+        chapters.sort(key=lambda x: x.get("order", 0) if isinstance(x.get("order"), int) else 0)
         return chapters
     
     def chapter_knowledge_points(self) -> Dict[str, List[str]]:
@@ -256,3 +291,223 @@ class KnowledgeQASystem:
             del self.sessions[session_id]
             return True
         return False
+    
+    # ========== 新增方法：高中教学系统扩展功能 ==========
+    
+    def get_questions_by_subject(self, subject: str) -> List[Dict]:
+        """
+        按科目获取题目
+        
+        Args:
+            subject: 科目 (math, physics, chemistry, biology, english, chinese)
+            
+        Returns:
+            题目列表
+        """
+        all_questions = []
+        # 遍历所有章节获取题目
+        chapters = self.get_chapters()
+        for chapter in chapters:
+            questions = self.index_system.get_questions_by_chapter(chapter["id"])
+            for q in questions:
+                # 检查科目匹配（如果题目有subject字段）
+                if q.get("subject") == subject:
+                    all_questions.append({
+                        "id": q["id"],
+                        "title": q["title"],
+                        "type": q.get("type", "选择题"),
+                        "difficulty": q.get("difficulty", 3),
+                        "subject": q.get("subject", ""),
+                        "tags": q.get("tags", [])
+                    })
+        return all_questions
+    
+    def get_questions_by_tags(self, tags: List[str], match_all: bool = False) -> List[Dict]:
+        """
+        按标签获取题目
+        
+        Args:
+            tags: 标签列表
+            match_all: 如果为True，题目必须包含所有标签；如果为False，包含任一标签即可
+            
+        Returns:
+            题目列表
+        """
+        all_questions = []
+        chapters = self.get_chapters()
+        for chapter in chapters:
+            questions = self.index_system.get_questions_by_chapter(chapter["id"])
+            for q in questions:
+                question_tags = q.get("tags", [])
+                if not question_tags:
+                    continue
+                
+                # 检查标签匹配
+                if match_all:
+                    # 必须包含所有标签
+                    if all(tag in question_tags for tag in tags):
+                        all_questions.append({
+                            "id": q["id"],
+                            "title": q["title"],
+                            "type": q.get("type", "选择题"),
+                            "difficulty": q.get("difficulty", 3),
+                            "subject": q.get("subject", ""),
+                            "tags": question_tags
+                        })
+                else:
+                    # 包含任一标签即可
+                    if any(tag in question_tags for tag in tags):
+                        all_questions.append({
+                            "id": q["id"],
+                            "title": q["title"],
+                            "type": q.get("type", "选择题"),
+                            "difficulty": q.get("difficulty", 3),
+                            "subject": q.get("subject", ""),
+                            "tags": question_tags
+                        })
+        return all_questions
+    
+    def get_questions_by_subject_and_tags(
+        self, 
+        subject: Optional[str] = None, 
+        tags: Optional[List[str]] = None,
+        grade: Optional[str] = None,
+        difficulty: Optional[int] = None
+    ) -> List[Dict]:
+        """
+        按多个条件筛选题目
+        
+        Args:
+            subject: 科目
+            tags: 标签列表
+            grade: 年级
+            difficulty: 难度等级
+            
+        Returns:
+            题目列表
+        """
+        all_questions = []
+        chapters = self.get_chapters()
+        for chapter in chapters:
+            questions = self.index_system.get_questions_by_chapter(chapter["id"])
+            for q in questions:
+                # 科目筛选
+                if subject and q.get("subject") != subject:
+                    continue
+                
+                # 年级筛选
+                if grade and q.get("grade") != grade:
+                    continue
+                
+                # 难度筛选
+                if difficulty and q.get("difficulty") != difficulty:
+                    continue
+                
+                # 标签筛选
+                if tags:
+                    question_tags = q.get("tags", [])
+                    if not any(tag in question_tags for tag in tags):
+                        continue
+                
+                all_questions.append({
+                    "id": q["id"],
+                    "title": q["title"],
+                    "type": q.get("type", "选择题"),
+                    "difficulty": q.get("difficulty", 3),
+                    "subject": q.get("subject", ""),
+                    "grade": q.get("grade", ""),
+                    "tags": q.get("tags", [])
+                })
+        return all_questions
+    
+    def add_tags_to_question(self, question_id: str, tags: List[str]) -> bool:
+        """
+        为题目添加标签
+        
+        Args:
+            question_id: 题目ID
+            tags: 要添加的标签列表
+            
+        Returns:
+            是否成功
+        """
+        question = self.get_question_detail(question_id)
+        if not question:
+            return False
+        
+        existing_tags = question.get("tags", [])
+        # 合并标签，去重
+        new_tags = list(set(existing_tags + tags))
+        question["tags"] = new_tags
+        
+        # 这里需要保存回存储系统（根据实际存储方式实现）
+        # 如果是文件存储，需要更新对应的JSON文件
+        # 如果是数据库，需要更新数据库记录
+        # 暂时返回True，实际实现需要根据存储方式调整
+        return True
+    
+    def remove_tag_from_question(self, question_id: str, tag: str) -> bool:
+        """
+        从题目中移除标签
+        
+        Args:
+            question_id: 题目ID
+            tag: 要移除的标签
+            
+        Returns:
+            是否成功
+        """
+        question = self.get_question_detail(question_id)
+        if not question:
+            return False
+        
+        tags = question.get("tags", [])
+        if tag in tags:
+            tags.remove(tag)
+            question["tags"] = tags
+            # 保存更新（需要根据实际存储方式实现）
+            return True
+        return False
+    
+    def get_all_subjects(self) -> List[str]:
+        """
+        获取所有科目列表
+        
+        Returns:
+            科目列表
+        """
+        if self.use_high_school_data and hasattr(self.index_system, 'subjects'):
+            # 从数据加载器获取科目列表
+            return self.index_system.subjects
+        
+        # 兼容旧版本：从章节中提取科目
+        subjects = set()
+        chapters = self.get_chapters()
+        for chapter in chapters:
+            subject = chapter.get("subject")
+            if subject:
+                subjects.add(subject)
+        return sorted(list(subjects))
+    
+    def get_all_tags(self, subject: Optional[str] = None) -> List[str]:
+        """
+        获取所有标签列表
+        
+        Args:
+            subject: 如果提供，只返回该科目的标签
+            
+        Returns:
+            标签列表
+        """
+        tags = set()
+        chapters = self.get_chapters()
+        for chapter in chapters:
+            questions = self.index_system.get_questions_by_chapter(chapter["id"])
+            for q in questions:
+                # 科目筛选
+                if subject and q.get("subject") != subject:
+                    continue
+                
+                question_tags = q.get("tags", [])
+                tags.update(question_tags)
+        return sorted(list(tags))
